@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our College Canteen</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#eaf5ff;color:#18324b}
+header{background:linear-gradient(135deg,#063b70,#0879bd);color:white;text-align:center;padding:24px 10px}
+header h1{font-size:24px;margin:0}
+header p{margin:8px 0 0}
+nav,.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:#d7edff}
+button{border:0;border-radius:9px;padding:10px 13px;background:#0879bd;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#dcecf8;color:#17456c}
+button.danger{background:#d9534f}
+button.good{background:#168653}
+button.small{padding:7px 10px;font-size:12px}
+main{max-width:1000px;margin:auto;padding:14px}
+.panel,.food,.stat{background:white;border-radius:15px;padding:14px;margin-bottom:14px;box-shadow:0 3px 12px #b7d3e8}
+h2,h3{color:#07518a}
+.tabs button{flex:1;min-width:130px}
+.foodgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.food{text-align:center;margin:0;padding:10px}
+.food img{width:100%;height:100px;object-fit:cover;border-radius:9px;background:#eaf5ff}
+.food h3{font-size:15px;margin:8px 0}
+.price{font-weight:bold;color:#0879bd;margin:5px}
+.food button{width:100%;margin-top:6px}
+input,select{width:100%;padding:10px;border:1px solid #b6d0e3;border-radius:8px;margin:6px 0;font-size:14px;background:white}
+label{font-weight:bold;font-size:13px;color:#31516b}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{text-align:center;margin:0}
+.stat p{font-size:12px;color:#557087}
+.stat strong{font-size:20px;color:#07518a}
+.itemline{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #e5eef5;padding:10px 0;flex-wrap:wrap}
+.total{font-size:21px;font-weight:bold;color:#0879bd;text-align:right;margin:12px 0}
+.hidden{display:none!important}
+.qr{width:180px;height:180px;object-fit:contain;display:block;margin:10px auto}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff0c7;color:#805600;font-size:12px}
+.badge.paid,.badge.confirmed{background:#d9f7e6;color:#08703b}
+.badge.cancelled{background:#ffe0e0;color:#a32020}
+.ordercard{border:1px solid #d8e8f4;border-radius:12px;padding:12px;margin:10px 0}
+.ordercard p{font-size:13px;margin:6px 0}
+.smalltext{font-size:12px;color:#61798d}
+.confirmbox{background:#eef9f1;border-radius:10px;padding:10px;margin:10px 0}
+footer{text-align:center;background:#063b70;color:white;padding:18px;margin-top:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>💙 Welcome to Our College Canteen</h1>
+<p>Fresh Food • Happy Moments • Easy Ordering</p>
+</header>
+
+<div class="tabs">
+<button onclick="selectCanteen('aish')">Aishwarya Canteen</button>
+<button onclick="selectCanteen('annai')">Annai Canteen</button>
+</div>
+
+<nav>
+<button onclick="showPage('menuPage')">🍽️ Menu & Cart</button>
+<button onclick="showPage('dashboardPage')">📊 Dashboard</button>
+<button onclick="showPage('historyPage')">🧾 Order History</button>
+</nav>
+
+<main>
+<section id="menuPage">
+<div class="panel">
+<h2 id="canteenTitle">Aishwarya Canteen</h2>
+<p class="smalltext">Choose your food and add it to your cart.</p>
+<div id="menuList"></div>
+</div>
+
+<div class="panel">
+<h2>🛒 Your Cart</h2>
+<div id="cartList"></div>
+<div class="total" id="cartTotal">Total: ₹0</div>
+<h3>Customer Details</h3>
+<label>Customer Name</label>
+<input id="customerName" placeholder="Enter your name">
+<label>Mobile Number</label>
+<input id="customerMobile" type="tel" maxlength="10" placeholder="10-digit mobile number">
+<button class="good" style="width:100%" onclick="placeOrder()">Place Order</button>
+</div>
+
+<div class="panel">
+<h2>💳 Payment QR Code</h2>
+<p class="smalltext">Upload this canteen's payment QR code.</p>
+<input type="file" accept="image/*" onchange="uploadQR(event)">
+<div id="qrDisplay"></div>
+<button class="danger small" onclick="removeQR()">Remove QR</button>
+</div>
+</section>
+
+<section id="dashboardPage" class="hidden">
+<div class="panel">
+<h2>📊 <span id="dashTitle">Aishwarya</span> Dashboard</h2>
+<label>Select Date</label>
+<input type="date" id="dashDate" onchange="renderDashboard()">
+<div class="statgrid">
+<div class="stat"><p>Today's Orders</p><strong id="todayOrders">0</strong></div>
+<div class="stat"><p>Total Bill Amount</p><strong id="todaySales">₹0</strong></div>
+<div class="stat"><p>Payment Received</p><strong id="todayReceived">₹0</strong></div>
+<div class="stat"><p>Pending Payment</p><strong id="todayPending">₹0</strong></div>
+<div class="stat"><p>Today's Expenses</p><strong id="todayExpenses">₹0</strong></div>
+<div class="stat"><p>Net Balance</p><strong id="todayBalance">₹0</strong></div>
+</div>
+<hr>
+<h3>📈 All-Time Summary</h3>
+<div class="statgrid">
+<div class="stat"><p>Total Orders</p><strong id="allOrders">0</strong></div>
+<div class="stat"><p>Total Sales</p><strong id="allSales">₹0</strong></div>
+<div class="stat"><p>Total Received</p><strong id="allReceived">₹0</strong></div>
+<div class="stat"><p>Total Pending</p><strong id="allPending">₹0</strong></div>
+<div class="stat"><p>Total Expenses</p><strong id="allExpenses">₹0</strong></div>
+<div class="stat"><p>Net Balance</p><strong id="allBalance">₹0</strong></div>
+</div>
+</div>
+
+<div class="panel">
+<h3>➕ Add Expense</h3>
+<label>Expense Name</label>
+<input id="expenseName" placeholder="Vegetables, Oil, Milk">
+<label>Amount</label>
+<input id="expenseAmount" type="number" min="1" placeholder="Enter amount">
+<label>Date</label>
+<input id="expenseDate" type="date">
+<button onclick="addExpense()">Save Expense</button>
+<h3>Expense History</h3>
+<div id="expenseList"></div>
+</div>
+
+<div class="panel">
+<h3>🍛 Food-wise Sales Report</h3>
+<div id="foodReport"></div>
+<button onclick="downloadReport()">Download CSV Report</button>
+</div>
+</section>
+
+<section id="historyPage" class="hidden">
+<div class="panel">
+<h2>🧾 <span id="historyTitle">Aishwarya</span> Order History</h2>
+<p class="smalltext">Canteen can confirm each customer's order below.</p>
+<input id="orderSearch" placeholder="Search Order ID or food name..." oninput="renderHistory()">
+<div id="historyList"></div>
+</div>
+</section>
+</main>
+
+<footer>
+<h3 style="color:white">💙 Thanks for Visiting!</h3>
+<p>Have a wonderful day. Visit Again!</p>
+</footer>
+
+<script>
+const menus={
+aish:[
+{category:"Drinks",items:[
+["Tea",15],["Coffee",15],["Milagu Paal",15],
+["Lemon Tea",15],["Sukku Malli Coffee",15],["Badam Milk",30]
+]},
+{category:"Food",items:[
+["Vadai",10],["Sundal",20],["Idli (3 pcs)",40],
+["Dosai",40],["Pongal",40],["Poori",40],
+["Kichadi",40],["Tomato Rice",40],["Lemon Rice",40],
+["Curd Rice",40],["Veg Biriyani",60],["Chicken Rice",60],
+["Chicken Noodles",60],["Parotta",20],["Chilli Parotta",40],
+["Pav Bhaji",15],["Samosa",10],["Somosa",10]
+]}
+],
+annai:[
+{category:"Drinks",items:[
+["Tea",15],["Coffee",15],["Milk",8],
+["Filter Coffee",20],["Horlicks",20],["Boost",20]
+]},
+{category:"Snacks",items:[
+["Ulundhu Vadai",8],["Aamai Vadai",8],
+["Vengaya Vadai",8],["Bajji",8],
+["Vazhaipoo Vadai",10],["Veg Puff",15],
+["Egg Puff",20],["Mushroom Puff",20],
+["Chicken Puff",25],["Egg Roll",30],
+["Chicken Roll",30],["Poori (2 pcs)",40],
+["Samosa",10]
+]}
+]
+};
+
+let current="aish";
+let carts={aish:{},annai:{}};
+
+function money(n){return "₹"+Number(n||0).toFixed(0)}
+function today(){return new Date().toLocaleDateString("en-CA")}
+function orderKey(c){return c+"Orders"}
+function getOrders(c){
+try{return JSON.parse(localStorage.getItem(orderKey(c))||"[]")}
+catch(e){return []}
+}
+function saveOrders(c,a){localStorage.setItem(orderKey(c),JSON.stringify(a))}
+function getExpenses(c){
+try{return JSON.parse(localStorage.getItem(c+"Expenses")||"[]")}
+catch(e){return []}
+}
+function saveExpenses(c,a){localStorage.setItem(c+"Expenses",JSON.stringify(a))}
+function getItems(o){return Array.isArray(o.items)?o.items:[]}
+function getTotal(o){return Number(o.total||0)}
+function payment(o){return o.paymentStatus||"Unpaid"}
+function orderDate(o){return (o.createdAt||"").slice(0,10)||today()}
+function confirmation(o){return o.confirmationStatus||"Pending"}
+
+function showPage(id){
+["menuPage","dashboardPage","historyPage"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="dashboardPage")renderDashboard();
+if(id==="historyPage")renderHistory();
+}
+
+function selectCanteen(c){
+current=c;
+document.getElementById("canteenTitle").textContent=c==="aish"?"Aishwarya Canteen":"Annai Canteen";
+document.getElementById("dashTitle").textContent=c==="aish"?"Aishwarya":"Annai";
+document.getElementById("historyTitle").textContent=c==="aish"?"Aishwarya":"Annai";
+renderMenu();renderCart();renderQR();renderDashboard();renderHistory();
+}
+
+function renderMenu(){
+let html="";
+menus[current].forEach(group=>{
+html+="<h3>"+group.category+"</h3><div class='foodgrid'>";
+group.items.forEach(([name,price])=>{
+let photo=localStorage.getItem("photo_"+current+"_"+name)||"";
+html+=`<div class="food">
+<img src="${photo||"https://placehold.co/300x200/eaf5ff/17649a?text=Food+Photo"}" alt="${name}">
+<h3>${name}</h3>
+<div class="price">${money(price)}</div>
+<button onclick="addToCart('${safe(name)}',${price})">Add to Cart +</button>
+<label class="smalltext">Add Food Photo</label>
+<input type="file" accept="image/*" onchange="uploadFoodPhoto(event,'${safe(name)}')">
+</div>`;
+});
+html+="</div>";
+});
+document.getElementById("menuList").innerHTML=html;
+}
+
+function safe(s){return s.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}
+function addToCart(name,price){
+let cart=carts[current];
+if(!cart[name])cart[name]={qty:0,price:price};
+cart[name].qty++;
+renderCart();
+}
+function changeQty(name,change){
+let cart=carts[current];
+if(!cart[name])return;
+cart[name].qty+=change;
+if(cart[name].qty<=0)delete cart[name];
+renderCart();
+}
+function renderCart(){
+let cart=carts[current],html="",total=0;
+Object.keys(cart).forEach(name=>{
+let item=cart[name],amount=item.qty*item.price;
+total+=amount;
+html+=`<div class="itemline">
+<span>${name} × ${item.qty}</span>
+<span>${money(amount)}</span>
+<button class="small secondary" onclick="changeQty('${safe(name)}',-1)">−</button>
+<button class="small" onclick="changeQty('${safe(name)}',1)">+</button>
+</div>`;
+});
+document.getElementById("cartList").innerHTML=html||"<p class='smalltext'>Your cart is empty.</p>";
+document.getElementById("cartTotal").textContent="Total: "+money(total);
+}
+
+function placeOrder(){
+let cart=carts[current],names=Object.keys(cart);
+if(!names.length){alert("Please add food items.");return}
+let name=document.getElementById("customerName").value.trim();
+let mobile=document.getElementById("customerMobile").value.trim();
+if(!name){alert("Enter customer name.");return}
+if(!/^\d{10}$/.test(mobile)){alert("Enter valid 10-digit mobile number.");return}
+let items=names.map(n=>({item:n,qty:cart[n].qty,price:cart[n].price}));
+let total=items.reduce((s,i)=>s+i.qty*i.price,0);
+let order={
+id:(current==="aish"?"AISH-":"ANNAI-")+Date.now(),
+items,total,customerName:name,customerMobile:mobile,
+createdAt:new Date().toISOString(),
+time:new Date().toLocaleString(),
+paymentStatus:"Unpaid",
+confirmationStatus:"Pending",
+status:"Pending"
+};
+let orders=getOrders(current);
+orders.unshift(order);
+saveOrders(current,orders);
+carts[current]={};
+document.getElementById("customerName").value="";
+document.getElementById("customerMobile").value="";
+renderCart();renderHistory();renderDashboard();
+alert("Order placed successfully!\nOrder ID: "+order.id+"\nConfirmation: Pending\nTotal: "+money(total));
+}
+
+function uploadFoodPhoto(event,name){
+let file=event.target.files[0];if(!file)return;
+compressImage(file,500,data=>{
+try{
+localStorage.setItem("photo_"+current+"_"+name,data);
+renderMenu();
+alert("Food photo added!");
+}catch(e){alert("Storage full. Try a smaller photo.");}
+});
+}
+function uploadQR(event){
+let file=event.target.files[0];if(!file)return;
+compressImage(file,700,data=>{
+try{localStorage.setItem(current+"QR",data);renderQR();alert("QR uploaded!")}
+catch(e){alert("Storage full. Choose a smaller image.");}
+});
+}
+function renderQR(){
+let data=localStorage.getItem(current+"QR");
+document.getElementById("qrDisplay").innerHTML=data?
+`<img class="qr" src="${data}" alt="QR Code">`:
+"<p class='smalltext'>No QR code uploaded yet.</p>";
+}
+function removeQR(){
+if(confirm("Remove QR code?")){
+localStorage.removeItem(current+"QR");renderQR();
+}
+}
+function compressImage(file,max,callback){
+let reader=new FileReader();
+reader.onload=()=>{
+let img=new Image();
+img.onload=()=>{
+let scale=Math.min(1,max/Math.max(img.width,img.height));
+let canvas=document.createElement("canvas");
+canvas.width=img.width*scale;canvas.height=img.height*scale;
+canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+callback(canvas.toDataURL("image/jpeg",0.7));
+};
+img.src=reader.result;
+};
+reader.readAsDataURL(file);
+}
+
+function renderHistory(){
+let search=(document.getElementById("orderSearch").value||"").toLowerCase();
+let orders=getOrders(current),html="";
+orders.forEach((o,index)=>{
+let itemText=getItems(o).map(i=>i.item+" × "+i.qty).join(", ");
+if(!(String(o.id).toLowerCase().includes(search)||itemText.toLowerCase().includes(search)))return;
+let confirmed=confirmation(o)==="Confirmed";
+html+=`<div class="ordercard">
+<b>${escapeHTML(o.id)}</b>
+<span class="badge ${payment(o)==="Paid"?"paid":""}">${payment(o)}</span>
+<div class="confirmbox">
+<b>Confirmation Status:</b>
+<span class="badge ${confirmed?"confirmed":""}">${confirmed?"Confirmed":"Pending Confirmation"}</span>
+${confirmed?"<p class='smalltext'>This order has been confirmed by the canteen.</p>":`
+<p class="smalltext">Waiting for canteen confirmation.</p>
+<button class="good" onclick="confirmOrder(${index})">✓ Confirm Order</button>
+`}
+</div>
+<p>Customer: ${escapeHTML(o.customerName)}</p>
+<p>Mobile: ${escapeHTML(o.customerMobile)}</p>
+<p>${escapeHTML(itemText)}</p>
+<p><b>Total: ${money(getTotal(o))}</b></p>
+<p>Date: ${escapeHTML(o.time||"")}</p>
+<label>Order Status</label>
+<select onchange="updateOrder(${index},'status',this.value)">
+${["Pending","Preparing","Ready","Completed","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}
+</select>
+<label>Payment Status</label>
+<select onchange="updateOrder(${index},'paymentStatus',this.value)">
+<option ${payment(o)==="Unpaid"?"selected":""}>Unpaid</option>
+<option ${payment(o)==="Paid"?"selected":""}>Paid</option>
+</select>
+<button class="danger small" onclick="deleteOrder(${index})">Delete Order</button>
+</div>`;
+});
+document.getElementById("historyList").innerHTML=html||"<p class='smalltext'>No orders found.</p>";
+}
+
+function confirmOrder(index){
+let orders=getOrders(current);
+if(!orders[index])return;
+if(confirmation(orders[index])==="Confirmed"){
+alert("This order is already confirmed.");
+return;
+}
+if(!confirm("Confirm this customer order?"))return;
+orders[index].confirmationStatus="Confirmed";
+orders[index].confirmedAt=new Date().toISOString();
+saveOrders(current,orders);
+renderHistory();
+renderDashboard();
+alert("Order Confirmed Successfully!");
+}
+
+function escapeHTML(v){
+return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function updateOrder(index,field,value){
+let orders=getOrders(current);
+orders[index][field]=value;
+saveOrders(current,orders);
+renderHistory();renderDashboard();
+}
+function deleteOrder(index){
+if(!confirm("Delete this order?"))return;
+let orders=getOrders(current);
+orders.splice(index,1);
+saveOrders(current,orders);
+renderHistory();renderDashboard();
+}
+
+function addExpense(){
+let name=document.getElementById("expenseName").value.trim();
+let amount=Number(document.getElementById("expenseAmount").value);
+let date=document.getElementById("expenseDate").value||today();
+if(!name||amount<=0){alert("Enter expense name and amount.");return}
+let expenses=getExpenses(current);
+expenses.unshift({name,amount,date});
+saveExpenses(current,expenses);
+document.getElementById("expenseName").value="";
+document.getElementById("expenseAmount").value="";
+renderDashboard();
+}
+function deleteExpense(index){
+if(!confirm("Delete this expense?"))return;
+let a=getExpenses(current);a.splice(index,1);
+saveExpenses(current,a);renderDashboard();
+}
+function sum(a){return a.reduce((s,n)=>s+Number(n||0),0)}
+
+function renderDashboard(){
+let date=document.getElementById("dashDate").value||today();
+let orders=getOrders(current),expenses=getExpenses(current);
+let dayOrders=orders.filter(o=>orderDate(o)===date);
+let dayExpenses=expenses.filter(e=>e.date===date);
+let daySales=sum(dayOrders.map(getTotal));
+let dayReceived=sum(dayOrders.filter(o=>payment(o)==="Paid").map(getTotal));
+let dayPending=daySales-dayReceived;
+let dayOut=sum(dayExpenses.map(e=>e.amount));
+let allSales=sum(orders.map(getTotal));
+let allReceived=sum(orders.filter(o=>payment(o)==="Paid").map(getTotal));
+let allOut=sum(expenses.map(e=>e.amount));
+let values={
+todayOrders:dayOrders.length,todaySales:money(daySales),
+todayReceived:money(dayReceived),todayPending:money(dayPending),
+todayExpenses:money(dayOut),todayBalance:money(dayReceived-dayOut),
+allOrders:orders.length,allSales:money(allSales),
+allReceived:money(allReceived),allPending:money(allSales-allReceived),
+allExpenses:money(allOut),allBalance:money(allReceived-allOut)
+};
+Object.keys(values).forEach(id=>document.getElementById(id).textContent=values[id]);
+
+document.getElementById("expenseList").innerHTML=expenses.length?
+expenses.map((e,i)=>`<div class="itemline">
+<span>${escapeHTML(e.name)}<br><small>${e.date}</small></span>
+<b>${money(e.amount)}</b>
+<button class="danger small" onclick="deleteExpense(${i})">Delete</button>
+</div>`).join(""):"<p class='smalltext'>No expenses added.</p>";
+
+let foodTotals={};
+dayOrders.forEach(o=>getItems(o).forEach(i=>{
+foodTotals[i.item]=(foodTotals[i.item]||0)+Number(i.qty||1);
+}));
+document.getElementById("foodReport").innerHTML=Object.keys(foodTotals).length?
+Object.entries(foodTotals).map(([n,q])=>`<div class="itemline"><span>${escapeHTML(n)}</span><b>${q} sold</b></div>`).join(""):"<p class='smalltext'>No food sales for this date.</p>";
+}
+
+function downloadReport(){
+let orders=getOrders(current);
+let rows=[["Order ID","Date","Food Item","Quantity","Price","Total","Payment","Confirmation","Status"]];
+orders.forEach(o=>getItems(o).forEach(i=>{
+rows.push([o.id,orderDate(o),i.item,i.qty,i.price,i.qty*i.price,payment(o),confirmation(o),o.status]);
+}));
+getExpenses(current).forEach(e=>rows.push(["",e.date,"Expense: "+e.name,"","",e.amount,"","",""]));
+let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+let blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;a.download=current+"_canteen_report.csv";a.click();
+URL.revokeObjectURL(url);
+}
+
+document.getElementById("dashDate").value=today();
+document.getElementById("expenseDate").value=today();
+selectCanteen("aish");
+</script>
+</body>
+</html>
